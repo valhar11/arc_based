@@ -1,0 +1,8 @@
+/home/valrianlibert/dev/arc_based/arc/build/CMakeFiles/kernel_module.dir
+/home/valrianlibert/dev/arc_based/arc/build/CMakeFiles/kernel_module_clean.dir
+/home/valrianlibert/dev/arc_based/arc/build/CMakeFiles/build_all.dir
+/home/valrianlibert/dev/arc_based/arc/build/CMakeFiles/edit_cache.dir
+/home/valrianlibert/dev/arc_based/arc/build/CMakeFiles/rebuild_cache.dir
+/home/valrianlibert/dev/arc_based/arc/build/userspace/CMakeFiles/arc_esp.dir
+/home/valrianlibert/dev/arc_based/arc/build/userspace/CMakeFiles/edit_cache.dir
+/home/valrianlibert/dev/arc_based/arc/build/userspace/CMakeFiles/rebuild_cache.dir

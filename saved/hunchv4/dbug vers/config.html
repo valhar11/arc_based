@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP Config</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+        :root {
+            color-scheme: dark;
+            --bg: #0d1117;
+            --bg-2: #161b22;
+            --ink: #e6edf3;
+            --muted: #8b949e;
+            --muted-2: #6e7681;
+            --card: #161b22;
+            --border: #30363d;
+            --accent: #ff6b3d;
+            --accent-2: #2ea043;
+            --accent-3: #58a6ff;
+            --track: #21262d;
+            --shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+            --radius: 18px;
+            --radius-sm: 10px;
+            --font-body: "Space Grotesk", "Segoe UI", sans-serif;
+            --font-mono: "IBM Plex Mono", "SFMono-Regular", monospace;
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background:
+                radial-gradient(1200px 700px at 10% 0%, rgba(255, 107, 61, 0.15) 0%, rgba(255, 107, 61, 0) 60%),
+                radial-gradient(900px 600px at 90% 10%, rgba(88, 166, 255, 0.15) 0%, rgba(88, 166, 255, 0) 55%),
+                linear-gradient(180deg, var(--bg) 0%, #010409 100%);
+            color: var(--ink);
+            padding: 48px 20px 80px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 6px;
+            animation: fade-in 0.6s var(--ease) both;
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--muted-2);
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin: 6px 0 8px;
+            color: var(--ink);
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--muted);
+            max-width: 520px;
+            line-height: 1.5;
+        }
+
+        .section {
+            --section-accent: var(--accent);
+            background: linear-gradient(180deg, var(--card) 0%, var(--bg-2) 100%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            animation: lift-in 0.6s var(--ease) both;
+        }
+
+        .section::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--section-accent), var(--accent-2));
+            opacity: 0.9;
+        }
+
+        .section:nth-of-type(1) {
+            animation-delay: 0.08s;
+        }
+
+        .section:nth-of-type(2) {
+            animation-delay: 0.14s;
+        }
+
+        .section:nth-of-type(3) {
+            animation-delay: 0.2s;
+        }
+
+        .section:nth-of-type(4) {
+            animation-delay: 0.26s;
+        }
+
+        .section:nth-of-type(5) {
+            animation-delay: 0.32s;
+        }
+
+        .section-title {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--accent-3);
+            background: var(--bg-2);
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: minmax(180px, 1fr) minmax(260px, 1.4fr);
+            align-items: center;
+            gap: 18px;
+            padding: 14px 0;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .row:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            appearance: none;
+            border: 1px solid var(--border);
+            width: 52px;
+            height: 28px;
+            background: var(--bg);
+            border-radius: 999px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s var(--ease);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--muted);
+            top: 2px;
+            left: 2px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s var(--ease);
+        }
+
+        .toggle.active {
+            background: var(--accent-2);
+            border-color: var(--accent-2);
+        }
+
+        .toggle.active::after {
+            transform: translateX(24px);
+        }
+
+        .toggle:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        /* Color Picker */
+        .colors {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .color {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s var(--ease), border-color 0.2s var(--ease);
+        }
+
+        .color:hover {
+            transform: translateY(-1px);
+        }
+
+        .color.active {
+            border-color: var(--ink);
+        }
+
+        .custom-color-picker {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-2);
+            padding: 0;
+            cursor: pointer;
+        }
+
+        /* Shape Picker */
+        .shapes {
+            display: flex;
+            gap: 8px;
+        }
+
+        .shape {
+            width: 36px;
+            height: 36px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.2s var(--ease);
+        }
+
+        .shape:hover {
+            transform: translateY(-1px);
+        }
+
+        .shape.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg);
+        }
+
+        /* Slider */
+        .slider {
+            appearance: none;
+            width: 210px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--track);
+            border: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--ink);
+            border: 2px solid var(--accent);
+            box-shadow: 0 6px 14px rgba(255, 107, 61, 0.25);
+            transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+        }
+
+        .slider:active::-webkit-slider-thumb {
+            transform: scale(1.05);
+            box-shadow: 0 8px 18px rgba(255, 107, 61, 0.3);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--ink);
+            border: 2px solid var(--accent);
+            box-shadow: 0 6px 14px rgba(255, 107, 61, 0.25);
+            transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+        }
+
+        .slider::-moz-range-track {
+            background: transparent;
+            border: none;
+        }
+
+        .value-input {
+            width: 70px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            text-align: right;
+            color: var(--ink);
+        }
+
+        .value-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 107, 61, 0.18);
+        }
+
+        /* Status */
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            font-size: 12px;
+            color: var(--muted);
+            font-family: var(--font-mono);
+            box-shadow: var(--shadow);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-2);
+            box-shadow: 0 0 0 4px rgba(11, 122, 110, 0.15);
+        }
+
+        @keyframes lift-in {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fade-in {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 720px) {
+            body {
+                padding: 32px 16px 60px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+            }
+
+            .row {
+                grid-template-columns: 1fr;
+                align-items: flex-start;
+            }
+
+            .controls {
+                justify-content: flex-start;
+            }
+
+            .slider {
+                width: min(100%, 280px);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .page-header,
+            .section {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <div class="title-block">
+                <div class="eyebrow">ESP CONFIG</div>
+                <h1>ESP Configuration</h1>
+                <p class="subtitle">Drag sliders or type exact values. Changes save instantly.</p>
+            </div>
+            <div class="status">
+                <div class="status-dot"></div>
+                <span>Auto-save active</span>
+            </div>
+        </header>
+
+        <!-- Bots -->
+        <div class="section" style="--section-accent: #ff6b3d;">
+            <div class="section-title">Bots</div>
+            <div class="row">
+                <div class="label">Enabled</div>
+                <div class="controls">
+                    <button class="toggle" type="button" data-type="bots" data-prop="enabled"></button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Color</div>
+                <div class="controls">
+                    <div class="colors" data-type="bots"></div>
+                    <input type="color" class="custom-color-picker" data-type="bots" aria-label="Custom bots color">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Shape</div>
+                <div class="controls">
+                    <div class="shapes" data-type="bots"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Size</div>
+                <div class="controls">
+                    <input class="slider" type="range" data-type="bots" data-prop="size" min="8" max="20" step="1">
+                    <input class="value-input" type="number" min="8" max="20" step="1" inputmode="numeric">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Max Distance (m, 0=off)</div>
+                <div class="controls">
+                    <input class="slider" type="range" data-type="bots" data-prop="max_dist" min="0" max="300" step="1">
+                    <input class="value-input" type="number" min="0" max="300" step="1" inputmode="numeric">
+                </div>
+            </div>
+        </div>
+
+        <!-- Players -->
+        <div class="section" style="--section-accent: #1b5c90;">
+            <div class="section-title">Players</div>
+            <div class="row">
+                <div class="label">Enabled</div>
+                <div class="controls">
+                    <button class="toggle" type="button" data-type="players" data-prop="enabled"></button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Color</div>
+                <div class="controls">
+                    <div class="colors" data-type="players"></div>
+                    <input type="color" class="custom-color-picker" data-type="players" aria-label="Custom players color">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Shape</div>
+                <div class="controls">
+                    <div class="shapes" data-type="players"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Size</div>
+                <div class="controls">
+                    <input class="slider" type="range" data-type="players" data-prop="size" min="8" max="20" step="1">
+                    <input class="value-input" type="number" min="8" max="20" step="1" inputmode="numeric">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Max Distance (m, 0=off)</div>
+                <div class="controls">
+                    <input class="slider" type="range" data-type="players" data-prop="max_dist" min="0" max="300" step="1">
+                    <input class="value-input" type="number" min="0" max="300" step="1" inputmode="numeric">
+                </div>
+            </div>
+        </div>
+
+        <!-- Loot -->
+        <div class="section" style="--section-accent: #0b7a6e;">
+            <div class="section-title">Loot</div>
+            <div class="row">
+                <div class="label">Enabled</div>
+                <div class="controls">
+                    <button class="toggle" type="button" data-type="loot" data-prop="enabled"></button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Color</div>
+                <div class="controls">
+                    <div class="colors" data-type="loot"></div>
+                    <input type="color" class="custom-color-picker" data-type="loot" aria-label="Custom loot color">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Shape</div>
+                <div class="controls">
+                    <div class="shapes" data-type="loot"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Size</div>
+                <div class="controls">
+                    <input class="slider" type="range" data-type="loot" data-prop="size" min="4" max="15" step="1">
+                    <input class="value-input" type="number" min="4" max="15" step="1" inputmode="numeric">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Max Distance (m, 0=off)</div>
+                <div class="controls">
+                    <input class="slider" type="range" data-type="loot" data-prop="max_dist" min="0" max="300" step="1">
+                    <input class="value-input" type="number" min="0" max="300" step="1" inputmode="numeric">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Only Known Items</div>
+                <div class="controls">
+                    <button class="toggle" type="button" data-type="loot" data-prop="only_known"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Containers -->
+        <div class="section" style="--section-accent: #a8643a;">
+            <div class="section-title">Containers</div>
+            <div class="row">
+                <div class="label">Enabled</div>
+                <div class="controls">
+                    <button class="toggle" type="button" data-type="containers" data-prop="enabled"></button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Color</div>
+                <div class="controls">
+                    <div class="colors" data-type="containers"></div>
+                    <input type="color" class="custom-color-picker" data-type="containers" aria-label="Custom containers color">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Shape</div>
+                <div class="controls">
+                    <div class="shapes" data-type="containers"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Size</div>
+                <div class="controls">
+                    <input class="slider" type="range" data-type="containers" data-prop="size" min="5" max="18" step="1">
+                    <input class="value-input" type="number" min="5" max="18" step="1" inputmode="numeric">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Max Distance (m, 0=off)</div>
+                <div class="controls">
+                    <input class="slider" type="range" data-type="containers" data-prop="max_dist" min="0" max="300" step="1">
+                    <input class="value-input" type="number" min="0" max="300" step="1" inputmode="numeric">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Only Known Containers</div>
+                <div class="controls">
+                    <button class="toggle" type="button" data-type="containers" data-prop="only_known"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doors -->
+        <div class="section" style="--section-accent: #8b4513;">
+            <div class="section-title">Doors</div>
+            <div class="row">
+                <div class="label">Enabled</div>
+                <div class="controls">
+                    <button class="toggle" type="button" data-type="doors" data-prop="enabled"></button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Color</div>
+                <div class="controls">
+                    <div class="colors" data-type="doors"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Shape</div>
+                <div class="controls">
+                    <div class="shapes" data-type="doors"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Size</div>
+                <div class="controls">
+                    <input class="slider" type="range" data-type="doors" data-prop="size" min="5" max="18" step="1">
+                    <input class="value-input" type="number" min="5" max="18" step="1" inputmode="numeric">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Max Distance (m, 0=off)</div>
+                <div class="controls">
+                    <input class="slider" type="range" data-type="doors" data-prop="max_dist" min="0" max="300" step="1">
+                    <input class="value-input" type="number" min="0" max="300" step="1" inputmode="numeric">
+                </div>
+            </div>
+        </div>
+
+        <!-- Global Settings -->
+        <div class="section" style="--section-accent: #00bcd4;">
+            <div class="section-title">Global</div>
+            <div class="row">
+                <div class="label">Target FPS</div>
+                <div class="controls">
+                    <input class="slider" type="range" data-type="global" data-prop="target_fps" min="30" max="240" step="1">
+                    <input class="value-input" type="number" min="30" max="240" step="1" inputmode="numeric">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Screen Width</div>
+                <div class="controls">
+                    <input class="value-input" type="number" data-type="global" data-prop="screen_w" min="800" max="3840" step="1" inputmode="numeric" style="width: 80px;">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Screen Height</div>
+                <div class="controls">
+                    <input class="value-input" type="number" data-type="global" data-prop="screen_h" min="600" max="2160" step="1" inputmode="numeric" style="width: 80px;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Effects -->
+        <div class="section" style="--section-accent: #c7831c;">
+            <div class="section-title">Effects</div>
+            <div class="row">
+                <div class="label">Minimap</div>
+                <div class="controls">
+                    <button class="toggle" type="button" data-type="effects" data-prop="minimap"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Container Mapping -->
+        <div class="section" style="--section-accent: #6b4c9a;">
+            <div class="section-title">Container Mapping</div>
+
+            <!-- Quick Map Panel -->
+            <div style="background: var(--bg); border-radius: 12px; padding: 16px; margin-bottom: 16px;">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                    <span style="font-size: 13px; color: var(--ink); font-weight: 500;">Quick Map:</span>
+                    <span style="font-size: 11px; color: var(--muted);">Select category, press <kbd style="background: var(--bg-2); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border);">F9</kbd> near container</span>
+                </div>
+
+                <!-- Category Grid -->
+                <div id="category-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;">
+                    <button type="button" class="cat-btn active" data-cat="Mechanical" style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--bg-2); border: 2px solid var(--accent); border-radius: 8px; cursor: pointer; font-size: 12px; color: var(--ink); transition: all 0.15s;">
+                        <span style="font-size: 16px;">⚙</span> Mechanical
+                    </button>
+                    <button type="button" class="cat-btn" data-cat="Commercial" style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--bg-2); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-size: 12px; color: var(--ink); transition: all 0.15s;">
+                        <span style="font-size: 16px;">✈</span> Commercial
+                    </button>
+                    <button type="button" class="cat-btn" data-cat="Technological" style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--bg-2); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-size: 12px; color: var(--ink); transition: all 0.15s;">
+                        <span style="font-size: 16px;">📱</span> Technological
+                    </button>
+                    <button type="button" class="cat-btn" data-cat="Residential" style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--bg-2); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-size: 12px; color: var(--ink); transition: all 0.15s;">
+                        <span style="font-size: 16px;">🏠</span> Residential
+                    </button>
+                    <button type="button" class="cat-btn" data-cat="Medical" style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--bg-2); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-size: 12px; color: var(--ink); transition: all 0.15s;">
+                        <span style="font-size: 16px;">➕</span> Medical
+                    </button>
+                    <button type="button" class="cat-btn" data-cat="Old World" style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--bg-2); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-size: 12px; color: var(--ink); transition: all 0.15s;">
+                        <span style="font-size: 16px;">🏛</span> Old World
+                    </button>
+                    <button type="button" class="cat-btn" data-cat="Nature" style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--bg-2); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-size: 12px; color: var(--ink); transition: all 0.15s;">
+                        <span style="font-size: 16px;">🌿</span> Nature
+                    </button>
+                    <button type="button" class="cat-btn" data-cat="Junk" style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--bg-2); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-size: 12px; color: var(--ink); transition: all 0.15s;">
+                        <span style="font-size: 16px;">🗑</span> Junk
+                    </button>
+                </div>
+
+                <!-- Custom Name (optional) -->
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <input type="text" id="custom-name-input" placeholder="Custom name (optional, overrides category)"
+                           style="flex: 1; padding: 8px 12px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 6px; color: var(--ink); font-size: 12px;">
+                    <div id="map-status" style="padding: 8px 12px; background: var(--bg-2); border-radius: 6px; font-size: 11px; color: var(--muted); min-width: 120px; text-align: center;">
+                        Ready
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nearest Container Preview -->
+            <div style="background: var(--bg); border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+                <div style="font-size: 11px; color: var(--muted); margin-bottom: 6px;">Nearest Unmapped:</div>
+                <div id="nearest-container" style="font-family: var(--font-mono); font-size: 13px; color: var(--ink);">
+                    Scanning...
+                </div>
+            </div>
+
+            <!-- Saved Mappings -->
+            <div style="border-top: 1px dashed var(--border); padding-top: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <span style="font-size: 13px; color: var(--ink); font-weight: 500;">Saved Mappings</span>
+                    <div style="display: flex; gap: 8px;">
+                        <select id="filter-category" style="padding: 6px 10px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 6px; color: var(--ink); font-size: 11px;">
+                            <option value="">All Categories</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Commercial">Commercial</option>
+                            <option value="Technological">Technological</option>
+                            <option value="Residential">Residential</option>
+                            <option value="Medical">Medical</option>
+                            <option value="Old World">Old World</option>
+                            <option value="Nature">Nature</option>
+                            <option value="Junk">Junk</option>
+                        </select>
+                        <span id="mapping-count" style="font-size: 11px; color: var(--muted); padding: 6px 0;">0 mappings</span>
+                    </div>
+                </div>
+                <div id="container-types-list" style="max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;"></div>
+            </div>
+
+            <!-- Debug buttons (collapsed) -->
+            <details style="margin-top: 16px;">
+                <summary style="cursor: pointer; color: var(--muted); font-size: 11px;">Debug Tools</summary>
+                <div style="margin-top: 8px; display: flex; gap: 8px;">
+                    <button id="dump-closest-btn" type="button" style="padding: 6px 12px; background: #6b4c9a; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 11px;">Dump Closest 5</button>
+                    <button id="dump-bytes-btn" type="button" style="padding: 6px 12px; background: #c44; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 11px;">Dump Full Bytes</button>
+                </div>
+                <div id="dump-output" style="font-family: var(--font-mono); font-size: 10px; background: #1a1a2e; color: #0f0; padding: 8px; border-radius: 6px; margin-top: 8px; display: none; white-space: pre; max-height: 200px; overflow-y: auto;"></div>
+            </details>
+            <div id="detected-containers" style="display: none;"></div>
+        </div>
+
+        <!-- Debug -->
+        <div class="section" style="--section-accent: #9c27b0;">
+            <div class="section-title">Debug Tools</div>
+            <div class="row">
+                <div class="label">Spawn Test Bot at Player Position</div>
+                <div class="controls">
+                    <button id="spawn-dummy-btn" type="button" style="padding: 10px 20px; background: var(--accent); color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer; font-family: var(--font-mono); font-size: 13px; font-weight: 500;">Spawn Dummy</button>
+                    <button id="despawn-dummy-btn" type="button" style="padding: 10px 20px; background: #d32f2f; color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer; font-family: var(--font-mono); font-size: 13px; font-weight: 500;">Remove Dummy</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aim Assist -->
+        <div class="section" style="--section-accent: #e63946;">
+            <div class="section-title">Aim Assist</div>
+            <div class="row">
+                <div class="label">Enabled</div>
+                <div class="controls">
+                    <button class="toggle" type="button" data-type="aimassist" data-prop="enabled"></button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Smoothness</div>
+                <div class="controls">
+                    <input class="slider" type="range" data-type="aimassist" data-prop="smoothness" min="1" max="50" step="1">
+                    <input class="value-input" type="number" min="1" max="50" step="1" inputmode="numeric">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Deadzone (px)</div>
+                <div class="controls">
+                    <input class="slider" type="range" data-type="aimassist" data-prop="deadzone" min="1" max="30" step="1">
+                    <input class="value-input" type="number" min="1" max="30" step="1" inputmode="numeric">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">FOV</div>
+                <div class="controls">
+                    <input class="slider" type="range" data-type="aimassist" data-prop="fov" min="1" max="180" step="1">
+                    <input class="value-input" type="number" min="1" max="180" step="1" inputmode="numeric">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Max Distance (m)</div>
+                <div class="controls">
+                    <input class="slider" type="range" data-type="aimassist" data-prop="max_dist" min="10" max="200" step="5">
+                    <input class="value-input" type="number" min="10" max="200" step="5" inputmode="numeric">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Target Bone</div>
+                <div class="controls">
+                    <div class="shapes" data-type="aimassist" data-prop="bone"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Activation Key</div>
+                <div class="controls">
+                    <div class="shapes" data-type="aimassist" data-prop="keybind"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const COLORS = [
+            [255, 64, 51],   // red
+            [255, 153, 0],   // orange
+            [255, 255, 51],  // yellow
+            [51, 255, 77],   // green
+            [0, 255, 255],   // cyan
+            [51, 102, 255],  // blue
+            [204, 51, 255],  // purple
+            [255, 26, 255],  // magenta
+            [255, 255, 255]  // white
+        ];
+
+        const SHAPES = [
+            { id: 'circle', icon: '●' },
+            { id: 'triangle', icon: '▲' },
+            { id: 'square', icon: '■' },
+            { id: 'diamond', icon: '◆' }
+        ];
+
+        const BONE_SHAPES = [
+            { id: 'head', icon: '◉', label: 'Head' },
+            { id: 'chest', icon: '▣', label: 'Chest' },
+            { id: 'pelvis', icon: '◈', label: 'Pelvis' }
+        ];
+
+        const KEYBIND_SHAPES = [
+            { id: 'mouse4', icon: 'M4', label: 'Mouse 4 (Back)' },
+            { id: 'mouse5', icon: 'M5', label: 'Mouse 5 (Forward)' },
+            { id: 'shift', icon: '⇧', label: 'Left Shift' },
+            { id: 'ctrl', icon: 'Ctrl', label: 'Left Ctrl' },
+            { id: 'alt', icon: 'Alt', label: 'Left Alt' },
+            { id: 'capslock', icon: '⇪', label: 'Caps Lock' }
+        ];
+
+        const DEFAULT_CONFIG = {
+            global: { target_fps: 165, screen_w: 1920, screen_h: 1080 },
+            bots: { enabled: true, color: [255, 64, 51], shape: 'triangle', size: 13, max_dist: 0 },
+            players: { enabled: true, color: [255, 26, 255], shape: 'circle', size: 13, max_dist: 0 },
+            loot: { enabled: true, color: [51, 255, 77], shape: 'diamond', size: 7, max_dist: 0, only_known: false },
+            containers: { enabled: true, color: [0, 255, 255], shape: 'square', size: 9, max_dist: 0, only_known: true },
+            doors: { enabled: true, color: [139, 69, 19], shape: 'square', size: 8, max_dist: 0 },
+            effects: { bloom: true, pulse: true, trails: true, minimap: false },
+            aimassist: { enabled: false, smoothness: 6, deadzone: 6, fov: 120, max_dist: 100, bone: 'head', keybind: 'mouse5' },
+            container_types: {}  // Map of fname_id (hex) -> name
+        };
+
+        let config = DEFAULT_CONFIG;
+        let saveTimer;
+
+        function mergeConfig(base, override) {
+            if (typeof base !== 'object' || base === null || Array.isArray(base)) {
+                return override !== undefined ? override : base;
+            }
+            const out = {};
+            const ov = (override && typeof override === 'object' && !Array.isArray(override)) ? override : {};
+            Object.keys(base).forEach(key => {
+                out[key] = mergeConfig(base[key], ov[key]);
+            });
+            Object.keys(ov).forEach(key => {
+                if (!(key in out)) {
+                    out[key] = ov[key];
+                }
+            });
+            return out;
+        }
+
+        function save() {
+            // Save to server (ESP will auto-reload it)
+            fetch('/save_config', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(config)
+            }).catch(e => console.error('Save failed:', e));
+        }
+
+        function scheduleSave() {
+            if (saveTimer) {
+                clearTimeout(saveTimer);
+            }
+            saveTimer = setTimeout(save, 120);
+        }
+
+        function clamp(value, min, max) {
+            return Math.min(max, Math.max(min, value));
+        }
+
+        function toFloat(rgb) {
+            return [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
+        }
+
+        function fromFloat(rgb) {
+            return [Math.round(rgb[0] * 255), Math.round(rgb[1] * 255), Math.round(rgb[2] * 255)];
+        }
+
+        function rgbToHex(rgb) {
+            return `#${rgb[0].toString(16).padStart(2, '0')}${rgb[1].toString(16).padStart(2, '0')}${rgb[2].toString(16).padStart(2, '0')}`;
+        }
+
+        function updateRangeStyle(range, value, min, max) {
+            const percent = ((value - min) / (max - min)) * 100;
+            range.style.background = `linear-gradient(90deg, var(--accent) 0%, var(--accent) ${percent}%, var(--track) ${percent}%, var(--track) 100%)`;
+        }
+
+        function initUI() {
+            // Initialize color pickers
+            document.querySelectorAll('.colors').forEach(el => {
+                el.innerHTML = ''; // Clear existing
+                const type = el.dataset.type;
+                COLORS.forEach(color => {
+                    const div = document.createElement('div');
+                    div.className = 'color';
+                    div.style.background = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+
+                    const current = config[type].color;
+                    if (Math.abs(current[0] - color[0]) < 5 &&
+                        Math.abs(current[1] - color[1]) < 5 &&
+                        Math.abs(current[2] - color[2]) < 5) {
+                        div.classList.add('active');
+                    }
+
+                    div.onclick = () => {
+                        el.querySelectorAll('.color').forEach(c => c.classList.remove('active'));
+                        div.classList.add('active');
+                        config[type].color = color;
+                        const picker = document.querySelector(`.custom-color-picker[data-type="${type}"]`);
+                        if (picker) {
+                            picker.value = rgbToHex(color);
+                        }
+                        save();
+                    };
+
+                    el.appendChild(div);
+                });
+            });
+
+            // Initialize shape pickers
+            document.querySelectorAll('.shapes').forEach(el => {
+                el.innerHTML = ''; // Clear existing
+                const type = el.dataset.type;
+                const prop = el.dataset.prop || 'shape';
+
+                // Use appropriate shape list based on property
+                let shapeList, configProp;
+                if (type === 'aimassist' && prop === 'bone') {
+                    shapeList = BONE_SHAPES;
+                    configProp = 'bone';
+                } else if (type === 'aimassist' && prop === 'keybind') {
+                    shapeList = KEYBIND_SHAPES;
+                    configProp = 'keybind';
+                } else {
+                    shapeList = SHAPES;
+                    configProp = 'shape';
+                }
+
+                shapeList.forEach(shape => {
+                    const div = document.createElement('div');
+                    div.className = 'shape';
+                    div.textContent = shape.icon;
+                    if (shape.label) {
+                        div.title = shape.label;
+                    }
+
+                    if (config[type][configProp] === shape.id) {
+                        div.classList.add('active');
+                    }
+
+                    div.onclick = () => {
+                        el.querySelectorAll('.shape').forEach(s => s.classList.remove('active'));
+                        div.classList.add('active');
+                        config[type][configProp] = shape.id;
+                        save();
+                    };
+
+                    el.appendChild(div);
+                });
+            });
+
+            // Initialize toggles
+            document.querySelectorAll('.toggle').forEach(el => {
+                const type = el.dataset.type;
+                const prop = el.dataset.prop;
+
+                const isActive = !!config[type][prop];
+                el.classList.toggle('active', isActive);
+                el.setAttribute('aria-pressed', isActive);
+
+                el.onclick = () => {
+                    config[type][prop] = !config[type][prop];
+                    el.classList.toggle('active', config[type][prop]);
+                    el.setAttribute('aria-pressed', config[type][prop]);
+                    save();
+                };
+            });
+
+            // Initialize sliders
+            document.querySelectorAll('.slider').forEach(range => {
+                const type = range.dataset.type;
+                const prop = range.dataset.prop;
+                const min = parseInt(range.min, 10);
+                const max = parseInt(range.max, 10);
+                const numberInput = range.closest('.controls').querySelector('.value-input');
+
+                const applyValue = (value, shouldSave) => {
+                    if (!Number.isFinite(value)) {
+                        return;
+                    }
+                    const clamped = clamp(Math.round(value), min, max);
+                    range.value = clamped;
+                    numberInput.value = clamped;
+                    updateRangeStyle(range, clamped, min, max);
+                    if (config[type][prop] !== clamped) {
+                        config[type][prop] = clamped;
+                        if (shouldSave) {
+                            scheduleSave();
+                        }
+                    }
+                };
+
+                applyValue(config[type][prop], false);
+
+                range.addEventListener('input', () => {
+                    applyValue(Number(range.value), true);
+                });
+
+                range.addEventListener('change', () => {
+                    applyValue(Number(range.value), true);
+                });
+
+                numberInput.addEventListener('input', () => {
+                    if (numberInput.value === '' || numberInput.value === '-') {
+                        return;
+                    }
+                    applyValue(Number(numberInput.value), false);
+                });
+
+                const commitNumber = () => {
+                    const parsed = Number(numberInput.value);
+                    if (!Number.isFinite(parsed)) {
+                        numberInput.value = config[type][prop];
+                        return;
+                    }
+                    applyValue(parsed, true);
+                };
+
+                numberInput.addEventListener('change', commitNumber);
+                numberInput.addEventListener('blur', commitNumber);
+            });
+
+            // Initialize custom color pickers (HTML5)
+            document.querySelectorAll('.custom-color-picker').forEach(picker => {
+                const type = picker.dataset.type;
+                const color = config[type].color;
+                picker.value = rgbToHex(color);
+
+                picker.oninput = (e) => {
+                    const hex = e.target.value;
+                    const r = parseInt(hex.substr(1, 2), 16);
+                    const g = parseInt(hex.substr(3, 2), 16);
+                    const b = parseInt(hex.substr(5, 2), 16);
+                    config[type].color = [r, g, b];
+                    save();
+                    // Update preset colors to reflect change
+                    const colorsDiv = document.querySelector(`.colors[data-type="${type}"]`);
+                    colorsDiv.querySelectorAll('.color').forEach(c => c.classList.remove('active'));
+                };
+            });
+        }
+
+        // ========== NEW CONTAINER MAPPING SYSTEM ==========
+        let detectedContainers = {};  // fname_id -> {fname_str, dist}
+        let selectedCategory = 'Mechanical';
+        let nearestUnmapped = null;
+
+        // Category icons for display
+        const categoryIcons = {
+            'Mechanical': '⚙',
+            'Commercial': '✈',
+            'Technological': '📱',
+            'Residential': '🏠',
+            'Medical': '➕',
+            'Old World': '🏛',
+            'Nature': '🌿',
+            'Junk': '🗑'
+        };
+
+        function initContainerMapping() {
+            // Category button selection
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.onclick = () => {
+                    document.querySelectorAll('.cat-btn').forEach(b => {
+                        b.style.borderColor = 'transparent';
+                        b.classList.remove('active');
+                    });
+                    btn.style.borderColor = 'var(--accent)';
+                    btn.classList.add('active');
+                    selectedCategory = btn.dataset.cat;
+                };
+            });
+
+            // F9 keybind for quick mapping
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'F9' && nearestUnmapped) {
+                    mapNearestContainer();
+                }
+            });
+
+            // Filter dropdown
+            document.getElementById('filter-category').onchange = renderContainerTypes;
+
+            // Start polling
+            setInterval(pollDetectedContainers, 1000);
+        }
+
+        function pollDetectedContainers() {
+            fetch('/detected_containers').then(r => r.json()).then(data => {
+                if (data.containers) {
+                    detectedContainers = {};
+                    for (const c of data.containers) {
+                        if (c.fname_id && !config.container_types[c.fname_id]) {
+                            const existing = detectedContainers[c.fname_id];
+                            const newDist = Math.round(c.dist);
+                            if (!existing || newDist < existing.dist) {
+                                detectedContainers[c.fname_id] = {
+                                    fname_str: c.fname_str || '?',
+                                    dist: newDist
+                                };
+                            }
+                        }
+                    }
+                    updateNearestDisplay();
+                }
+            }).catch(() => {});
+        }
+
+        function updateNearestDisplay() {
+            const el = document.getElementById('nearest-container');
+            const entries = Object.entries(detectedContainers);
+
+            if (entries.length === 0) {
+                el.innerHTML = '<span style="color: var(--muted);">No unmapped containers nearby</span>';
+                nearestUnmapped = null;
+                return;
+            }
+
+            // Find closest
+            entries.sort((a, b) => a[1].dist - b[1].dist);
+            const [id, info] = entries[0];
+            nearestUnmapped = { id, ...info };
+
+            el.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="color: var(--accent); font-weight: 600; font-size: 15px;">${info.dist}m</span>
+                    <span style="flex: 1;">${info.fname_str}</span>
+                    <span style="color: var(--muted); font-size: 10px;">${id}</span>
+                    <button type="button" onclick="mapNearestContainer()"
+                            style="padding: 6px 14px; background: var(--accent); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 500;">
+                        Map as ${selectedCategory}
+                    </button>
+                </div>
+                <div style="margin-top: 6px; font-size: 10px; color: var(--muted);">
+                    +${entries.length - 1} more unmapped nearby
+                </div>
+            `;
+        }
+
+        function mapNearestContainer() {
+            if (!nearestUnmapped) return;
+
+            const customName = document.getElementById('custom-name-input').value.trim();
+            const name = customName || selectedCategory;
+
+            if (!config.container_types) config.container_types = {};
+            config.container_types[nearestUnmapped.id] = name;
+            delete detectedContainers[nearestUnmapped.id];
+
+            // Visual feedback
+            const status = document.getElementById('map-status');
+            status.innerHTML = `<span style="color: var(--accent-2);">✓ Mapped!</span>`;
+            setTimeout(() => { status.textContent = 'Ready'; }, 1500);
+
+            // Clear custom name
+            document.getElementById('custom-name-input').value = '';
+
+            save();
+            renderContainerTypes();
+            updateNearestDisplay();
+        }
+
+        function renderContainerTypes() {
+            const list = document.getElementById('container-types-list');
+            const types = config.container_types || {};
+            const filter = document.getElementById('filter-category').value;
+
+            let entries = Object.entries(types);
+            if (filter) {
+                entries = entries.filter(([id, name]) => name === filter || name.startsWith(filter));
+            }
+
+            document.getElementById('mapping-count').textContent = `${entries.length} mappings`;
+
+            if (entries.length === 0) {
+                list.innerHTML = '<p style="color: var(--muted); padding: 8px;">No mappings yet. Select category and press F9 near containers.</p>';
+                return;
+            }
+
+            // Group by category
+            const grouped = {};
+            for (const [id, name] of entries) {
+                const cat = Object.keys(categoryIcons).find(c => name === c || name.startsWith(c)) || 'Other';
+                if (!grouped[cat]) grouped[cat] = [];
+                grouped[cat].push([id, name]);
+            }
+
+            let html = '';
+            for (const [cat, items] of Object.entries(grouped)) {
+                const icon = categoryIcons[cat] || '📦';
+                html += `<div style="margin-bottom: 8px;">
+                    <div style="font-size: 10px; color: var(--muted); margin-bottom: 4px; padding-left: 4px;">${icon} ${cat} (${items.length})</div>`;
+                for (const [id, name] of items) {
+                    const displayName = name === cat ? '' : name.replace(cat, '').trim();
+                    html += `
+                        <div style="display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: var(--bg); border-radius: 6px; margin-bottom: 2px; font-size: 11px;">
+                            <input type="text" value="${name}" data-container-id="${id}" class="container-name-input"
+                                   style="flex: 1; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-2); color: var(--ink); font-family: var(--font-mono); font-size: 10px;">
+                            <span style="color: var(--muted-2); font-size: 8px; max-width: 80px; overflow: hidden; text-overflow: ellipsis;">${id}</span>
+                            <button type="button" data-delete-id="${id}" class="delete-container-btn"
+                                    style="padding: 3px 6px; background: #d32f2f; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 9px;">✕</button>
+                        </div>`;
+                }
+                html += '</div>';
+            }
+            list.innerHTML = html;
+
+            // Bind events
+            list.querySelectorAll('.container-name-input').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const id = e.target.dataset.containerId;
+                    config.container_types[id] = e.target.value;
+                    save();
+                    renderContainerTypes();
+                });
+            });
+
+            list.querySelectorAll('.delete-container-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = btn.dataset.deleteId;
+                    delete config.container_types[id];
+                    save();
+                    renderContainerTypes();
+                });
+            });
+        }
+
+        function initContainerTypes() {
+            renderContainerTypes();
+            initContainerMapping();
+        }
+
+        // Load config from server, then init UI
+        fetch('/.esp_config.json').then(r => r.json()).then(data => {
+            config = mergeConfig(DEFAULT_CONFIG, data);
+            initUI();
+            initContainerTypes();
+        }).catch(() => {
+            config = mergeConfig(DEFAULT_CONFIG, {});
+            initUI();
+            initContainerTypes();
+        });
+
+        // Dump closest 5 containers button
+        document.getElementById('dump-closest-btn').onclick = () => {
+            fetch('/detected_containers').then(r => r.json()).then(data => {
+                const out = document.getElementById('dump-output');
+                if (data.containers && data.containers.length > 0) {
+                    // Sort by distance and take first 5
+                    const sorted = data.containers.sort((a, b) => a.dist - b.dist).slice(0, 5);
+                    let text = 'Closest 5 Containers:\n';
+                    sorted.forEach((c, i) => {
+                        const name = config.container_types[c.fname_id] || '???';
+                        text += `${i+1}. ${c.dist.toFixed(1)}m  ${c.fname_id}  [${name}]\n`;
+                    });
+                    out.textContent = text;
+                    out.style.display = 'block';
+                } else {
+                    out.textContent = 'No containers found';
+                    out.style.display = 'block';
+                }
+            }).catch(e => {
+                document.getElementById('dump-output').textContent = 'Error: ' + e;
+                document.getElementById('dump-output').style.display = 'block';
+            });
+        };
+
+        // Dump full bytes button
+        document.getElementById('dump-bytes-btn').onclick = () => {
+            const out = document.getElementById('dump-output');
+            out.textContent = 'Dumping bytes...';
+            out.style.display = 'block';
+            fetch('/dump_closest_bytes').then(r => r.text()).then(text => {
+                out.textContent = text;
+            }).catch(e => {
+                out.textContent = 'Error: ' + e;
+            });
+        };
+
+        // Spawn dummy button
+        document.getElementById('spawn-dummy-btn').onclick = () => {
+            fetch('/spawn_dummy', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            }).then(r => r.json()).then(data => {
+                if (data.status === 'ok') {
+                    alert('Test bot spawned at player position!');
+                }
+            }).catch(e => {
+                alert('Failed to spawn dummy: ' + e);
+            });
+        };
+
+        // Despawn dummy button
+        document.getElementById('despawn-dummy-btn').onclick = () => {
+            fetch('/despawn_dummy', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            }).then(r => r.json()).then(data => {
+                if (data.status === 'ok') {
+                    alert('Test bot removed!');
+                }
+            }).catch(e => {
+                alert('Failed to remove dummy: ' + e);
+            });
+        };
+    </script>
+</body>
+</html>

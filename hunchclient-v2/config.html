@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP Config</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #fff;
+        }
+
+        .section {
+            background: #141414;
+            border: 1px solid #222;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .row:last-child {
+            border-bottom: none;
+        }
+
+        .row.sub-row {
+            padding-left: 20px;
+            border-bottom: none;
+            padding-top: 6px;
+            padding-bottom: 6px;
+        }
+
+        .label {
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .label.sub {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            background: #333;
+            border-radius: 11px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toggle.active {
+            background: #0a84ff;
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            top: 2px;
+            left: 2px;
+            transition: left 0.2s;
+        }
+
+        .toggle.active::after {
+            left: 20px;
+        }
+
+        /* Color Picker */
+        .colors {
+            display: flex;
+            gap: 6px;
+        }
+
+        .color {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        .color.active {
+            border-color: #fff;
+        }
+
+        /* Shape Picker */
+        .shapes {
+            display: flex;
+            gap: 6px;
+        }
+
+        .shape {
+            width: 32px;
+            height: 32px;
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .shape:hover {
+            background: #2a2a2a;
+        }
+
+        .shape.active {
+            background: #0a84ff;
+            border-color: #0a84ff;
+        }
+
+        /* Slider */
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slider-btn {
+            width: 24px;
+            height: 24px;
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 4px;
+            color: #888;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+            user-select: none;
+        }
+
+        .slider-btn:hover {
+            background: #2a2a2a;
+            color: #fff;
+        }
+
+        .slider-btn:active {
+            background: #0a84ff;
+        }
+
+        .slider {
+            width: 100px;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .slider-fill {
+            height: 100%;
+            background: #0a84ff;
+            border-radius: 2px;
+            pointer-events: none;
+        }
+
+        .slider-value {
+            font-size: 13px;
+            color: #888;
+            width: 36px;
+            text-align: center;
+        }
+
+        .slider-value.zero {
+            color: #666;
+            font-style: italic;
+        }
+
+        /* Multi-select checkboxes */
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            color: #999;
+            transition: all 0.2s;
+        }
+
+        .checkbox-item:hover {
+            border-color: #444;
+        }
+
+        .checkbox-item.checked {
+            background: #1a3a5c;
+            border-color: #0a84ff;
+            color: #fff;
+        }
+
+        .checkbox-item .check-box {
+            width: 14px;
+            height: 14px;
+            border: 1px solid #555;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: transparent;
+        }
+
+        .checkbox-item.checked .check-box {
+            background: #0a84ff;
+            border-color: #0a84ff;
+            color: #fff;
+        }
+
+        /* Status */
+        .status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 8px 14px;
+            background: #141414;
+            border: 1px solid #222;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #888;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #0a84ff;
+        }
+
+        /* Collapsible sections */
+        .subsection {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #1a1a1a;
+        }
+
+        .subsection-title {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ESP Configuration</h1>
+
+        <!-- Bots -->
+        <div class="section">
+            <div class="section-title">Bots</div>
+            <div class="row">
+                <div class="label">Enabled</div>
+                <div class="controls">
+                    <div class="toggle active" data-type="bots" data-prop="enabled"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Color</div>
+                <div class="controls">
+                    <div class="colors" data-type="bots"></div>
+                    <input type="color" class="custom-color-picker" data-type="bots" style="margin-left: 10px; height: 24px; border: none; background: transparent; cursor: pointer;">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Shape</div>
+                <div class="controls">
+                    <div class="shapes" data-type="bots"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Size</div>
+                <div class="controls">
+                    <div class="slider-container">
+                        <div class="slider-btn minus" data-type="bots" data-prop="size">−</div>
+                        <div class="slider" data-type="bots" data-prop="size" data-min="0" data-max="20">
+                            <div class="slider-fill"></div>
+                        </div>
+                        <div class="slider-btn plus" data-type="bots" data-prop="size">+</div>
+                        <div class="slider-value">13</div>
+                    </div>
+                </div>
+            </div>
+            <div class="subsection">
+                <div class="subsection-title">Display Options</div>
+                <div class="row sub-row">
+                    <div class="label sub">Label</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="bots" data-prop="label"></div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Distance</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="bots" data-prop="distance"></div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Health Bar</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="bots" data-prop="health_bar"></div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Glow</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="bots" data-prop="glow"></div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Pulse (close threat)</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="bots" data-prop="pulse"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="subsection">
+                <div class="subsection-title">Snapline</div>
+                <div class="row sub-row">
+                    <div class="label sub">Enabled</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="bots" data-prop="snapline"></div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Min Distance</div>
+                    <div class="controls">
+                        <div class="slider-container">
+                            <div class="slider-btn minus" data-type="bots" data-prop="snapline_min">−</div>
+                            <div class="slider" data-type="bots" data-prop="snapline_min" data-min="0" data-max="100" data-step="5">
+                                <div class="slider-fill"></div>
+                            </div>
+                            <div class="slider-btn plus" data-type="bots" data-prop="snapline_min">+</div>
+                            <div class="slider-value">30</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Max Distance</div>
+                    <div class="controls">
+                        <div class="slider-container">
+                            <div class="slider-btn minus" data-type="bots" data-prop="snapline_max">−</div>
+                            <div class="slider" data-type="bots" data-prop="snapline_max" data-min="50" data-max="500" data-step="10">
+                                <div class="slider-fill"></div>
+                            </div>
+                            <div class="slider-btn plus" data-type="bots" data-prop="snapline_max">+</div>
+                            <div class="slider-value">300</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Players -->
+        <div class="section">
+            <div class="section-title">Players</div>
+            <div class="row">
+                <div class="label">Enabled</div>
+                <div class="controls">
+                    <div class="toggle active" data-type="players" data-prop="enabled"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Color</div>
+                <div class="controls">
+                    <div class="colors" data-type="players"></div>
+                    <input type="color" class="custom-color-picker" data-type="players" style="margin-left: 10px; height: 24px; border: none; background: transparent; cursor: pointer;">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Shape</div>
+                <div class="controls">
+                    <div class="shapes" data-type="players"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Size</div>
+                <div class="controls">
+                    <div class="slider-container">
+                        <div class="slider-btn minus" data-type="players" data-prop="size">−</div>
+                        <div class="slider" data-type="players" data-prop="size" data-min="0" data-max="20">
+                            <div class="slider-fill"></div>
+                        </div>
+                        <div class="slider-btn plus" data-type="players" data-prop="size">+</div>
+                        <div class="slider-value">13</div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Opacity</div>
+                <div class="controls">
+                    <div class="slider-container">
+                        <div class="slider-btn minus" data-type="players" data-prop="opacity">−</div>
+                        <div class="slider" data-type="players" data-prop="opacity" data-min="0" data-max="100" data-step="5">
+                            <div class="slider-fill"></div>
+                        </div>
+                        <div class="slider-btn plus" data-type="players" data-prop="opacity">+</div>
+                        <div class="slider-value">100%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Reticle Opacity</div>
+                <div class="controls">
+                    <div class="slider-container">
+                        <div class="slider-btn minus" data-type="players" data-prop="reticle_opacity">−</div>
+                        <div class="slider" data-type="players" data-prop="reticle_opacity" data-min="0" data-max="100" data-step="5">
+                            <div class="slider-fill"></div>
+                        </div>
+                        <div class="slider-btn plus" data-type="players" data-prop="reticle_opacity">+</div>
+                        <div class="slider-value">10%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="subsection">
+                <div class="subsection-title">Reticle Hide Box</div>
+                <div class="row sub-row">
+                    <div class="label sub">Hide Elements</div>
+                    <div class="controls">
+                        <div class="checkbox-group" data-type="players" data-prop="reticle_hide">
+                            <div class="checkbox-item checked" data-value="icon">
+                                <span class="check-box">✓</span>
+                                <span>Icon</span>
+                            </div>
+                            <div class="checkbox-item checked" data-value="snapline">
+                                <span class="check-box">✓</span>
+                                <span>Snapline</span>
+                            </div>
+                            <div class="checkbox-item checked" data-value="name">
+                                <span class="check-box">✓</span>
+                                <span>Name</span>
+                            </div>
+                            <div class="checkbox-item checked" data-value="distance">
+                                <span class="check-box">✓</span>
+                                <span>Distance</span>
+                            </div>
+                            <div class="checkbox-item checked" data-value="glow">
+                                <span class="check-box">✓</span>
+                                <span>Glow</span>
+                            </div>
+                            <div class="checkbox-item" data-value="box">
+                                <span class="check-box">✓</span>
+                                <span>Box</span>
+                            </div>
+                            <div class="checkbox-item" data-value="skeleton">
+                                <span class="check-box">✓</span>
+                                <span>Skeleton</span>
+                            </div>
+                            <div class="checkbox-item" data-value="health_bar">
+                                <span class="check-box">✓</span>
+                                <span>Health</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Box Width (px)</div>
+                    <div class="controls">
+                        <div class="slider-container">
+                            <div class="slider-btn minus" data-type="players" data-prop="reticle_box_x">−</div>
+                            <div class="slider" data-type="players" data-prop="reticle_box_x" data-min="10" data-max="200" data-step="10">
+                                <div class="slider-fill"></div>
+                            </div>
+                            <div class="slider-btn plus" data-type="players" data-prop="reticle_box_x">+</div>
+                            <div class="slider-value">60</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Box Height (px)</div>
+                    <div class="controls">
+                        <div class="slider-container">
+                            <div class="slider-btn minus" data-type="players" data-prop="reticle_box_y">−</div>
+                            <div class="slider" data-type="players" data-prop="reticle_box_y" data-min="10" data-max="200" data-step="10">
+                                <div class="slider-fill"></div>
+                            </div>
+                            <div class="slider-btn plus" data-type="players" data-prop="reticle_box_y">+</div>
+                            <div class="slider-value">60</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Unhide Delay</div>
+                    <div class="controls">
+                        <div class="slider-container">
+                            <div class="slider-btn minus" data-type="players" data-prop="reticle_unhide_delay">−</div>
+                            <div class="slider" data-type="players" data-prop="reticle_unhide_delay" data-min="0" data-max="50" data-step="1">
+                                <div class="slider-fill"></div>
+                            </div>
+                            <div class="slider-btn plus" data-type="players" data-prop="reticle_unhide_delay">+</div>
+                            <div class="slider-value">0.5s</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="subsection">
+                <div class="subsection-title">Display Options</div>
+                <div class="row sub-row">
+                    <div class="label sub">Name</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="players" data-prop="name"></div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Distance</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="players" data-prop="distance"></div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Health Bar</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="players" data-prop="health_bar"></div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Glow</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="players" data-prop="glow"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="subsection">
+                <div class="subsection-title">Snapline</div>
+                <div class="row sub-row">
+                    <div class="label sub">Enabled</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="players" data-prop="snapline"></div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Min Distance</div>
+                    <div class="controls">
+                        <div class="slider-container">
+                            <div class="slider-btn minus" data-type="players" data-prop="snapline_min">−</div>
+                            <div class="slider" data-type="players" data-prop="snapline_min" data-min="0" data-max="100" data-step="5">
+                                <div class="slider-fill"></div>
+                            </div>
+                            <div class="slider-btn plus" data-type="players" data-prop="snapline_min">+</div>
+                            <div class="slider-value">30</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Max Distance</div>
+                    <div class="controls">
+                        <div class="slider-container">
+                            <div class="slider-btn minus" data-type="players" data-prop="snapline_max">−</div>
+                            <div class="slider" data-type="players" data-prop="snapline_max" data-min="50" data-max="500" data-step="10">
+                                <div class="slider-fill"></div>
+                            </div>
+                            <div class="slider-btn plus" data-type="players" data-prop="snapline_max">+</div>
+                            <div class="slider-value">300</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loot -->
+        <div class="section">
+            <div class="section-title">Loot</div>
+            <div class="row">
+                <div class="label">Enabled</div>
+                <div class="controls">
+                    <div class="toggle active" data-type="loot" data-prop="enabled"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Color</div>
+                <div class="controls">
+                    <div class="colors" data-type="loot"></div>
+                    <input type="color" class="custom-color-picker" data-type="loot" style="margin-left: 10px; height: 24px; border: none; background: transparent; cursor: pointer;">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Shape</div>
+                <div class="controls">
+                    <div class="shapes" data-type="loot"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Size</div>
+                <div class="controls">
+                    <div class="slider-container">
+                        <div class="slider-btn minus" data-type="loot" data-prop="size">−</div>
+                        <div class="slider" data-type="loot" data-prop="size" data-min="0" data-max="15">
+                            <div class="slider-fill"></div>
+                        </div>
+                        <div class="slider-btn plus" data-type="loot" data-prop="size">+</div>
+                        <div class="slider-value">7</div>
+                    </div>
+                </div>
+            </div>
+            <div class="subsection">
+                <div class="subsection-title">Display Options</div>
+                <div class="row sub-row">
+                    <div class="label sub">Glow</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="loot" data-prop="glow"></div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Label</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="loot" data-prop="label"></div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Label Max Distance</div>
+                    <div class="controls">
+                        <div class="slider-container">
+                            <div class="slider-btn minus" data-type="loot" data-prop="label_dist">−</div>
+                            <div class="slider" data-type="loot" data-prop="label_dist" data-min="5" data-max="100" data-step="5">
+                                <div class="slider-fill"></div>
+                            </div>
+                            <div class="slider-btn plus" data-type="loot" data-prop="label_dist">+</div>
+                            <div class="slider-value">30</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Clustering</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="loot" data-prop="clustering"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Containers -->
+        <div class="section">
+            <div class="section-title">Containers</div>
+            <div class="row">
+                <div class="label">Enabled</div>
+                <div class="controls">
+                    <div class="toggle active" data-type="containers" data-prop="enabled"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Color</div>
+                <div class="controls">
+                    <div class="colors" data-type="containers"></div>
+                    <input type="color" class="custom-color-picker" data-type="containers" style="margin-left: 10px; height: 24px; border: none; background: transparent; cursor: pointer;">
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Shape</div>
+                <div class="controls">
+                    <div class="shapes" data-type="containers"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Size</div>
+                <div class="controls">
+                    <div class="slider-container">
+                        <div class="slider-btn minus" data-type="containers" data-prop="size">−</div>
+                        <div class="slider" data-type="containers" data-prop="size" data-min="0" data-max="18">
+                            <div class="slider-fill"></div>
+                        </div>
+                        <div class="slider-btn plus" data-type="containers" data-prop="size">+</div>
+                        <div class="slider-value">9</div>
+                    </div>
+                </div>
+            </div>
+            <div class="subsection">
+                <div class="subsection-title">Display Options</div>
+                <div class="row sub-row">
+                    <div class="label sub">Glow</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="containers" data-prop="glow"></div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Label</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="containers" data-prop="label"></div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Distance</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="containers" data-prop="distance"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Indicators -->
+        <div class="section">
+            <div class="section-title">Indicators</div>
+            <div class="row">
+                <div class="label">Elevation (^/v)</div>
+                <div class="controls">
+                    <div class="toggle active" data-type="indicators" data-prop="elevation"></div>
+                </div>
+            </div>
+            <div class="row sub-row">
+                <div class="label sub">Threshold (meters)</div>
+                <div class="controls">
+                    <div class="slider-container">
+                        <div class="slider-btn minus" data-type="indicators" data-prop="elevation_threshold">−</div>
+                        <div class="slider" data-type="indicators" data-prop="elevation_threshold" data-min="1" data-max="10">
+                            <div class="slider-fill"></div>
+                        </div>
+                        <div class="slider-btn plus" data-type="indicators" data-prop="elevation_threshold">+</div>
+                        <div class="slider-value">2</div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Facing/LOS (!)</div>
+                <div class="controls">
+                    <div class="toggle active" data-type="indicators" data-prop="facing"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Effects -->
+        <div class="section">
+            <div class="section-title">Effects</div>
+            <div class="row">
+                <div class="label">Bloom</div>
+                <div class="controls">
+                    <div class="toggle active" data-type="effects" data-prop="bloom"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Offscreen Indicators</div>
+                <div class="controls">
+                    <div class="toggle active" data-type="effects" data-prop="offscreen"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Reticle Fade</div>
+                <div class="controls">
+                    <div class="toggle active" data-type="effects" data-prop="reticle_fade"></div>
+                </div>
+            </div>
+            <div class="row sub-row">
+                <div class="label sub">Fade Radius (pixels)</div>
+                <div class="controls">
+                    <div class="slider-container">
+                        <div class="slider-btn minus" data-type="effects" data-prop="reticle_radius">−</div>
+                        <div class="slider" data-type="effects" data-prop="reticle_radius" data-min="20" data-max="200" data-step="10">
+                            <div class="slider-fill"></div>
+                        </div>
+                        <div class="slider-btn plus" data-type="effects" data-prop="reticle_radius">+</div>
+                        <div class="slider-value">80</div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Minimap</div>
+                <div class="controls">
+                    <div class="toggle" data-type="effects" data-prop="minimap"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aim Assist (Accessibility) -->
+        <div class="section">
+            <div class="section-title">Aim Assist (Accessibility)</div>
+            <div class="row">
+                <div class="label">Enabled</div>
+                <div class="controls">
+                    <div class="toggle" data-type="aim_assist" data-prop="enabled"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">Preset</div>
+                <div class="controls">
+                    <div class="shapes preset-selector" data-type="aim_assist">
+                        <div class="shape preset" data-preset="mild" title="Mild - Slight assistance">M</div>
+                        <div class="shape preset" data-preset="moderate" title="Moderate - Noticeable help">M+</div>
+                        <div class="shape preset" data-preset="strong" title="Strong - Significant help">S</div>
+                        <div class="shape preset" data-preset="custom" title="Custom settings">C</div>
+                    </div>
+                </div>
+            </div>
+            <div class="subsection">
+                <div class="subsection-title">Strength & Smoothing</div>
+                <div class="row sub-row">
+                    <div class="label sub">Strength</div>
+                    <div class="controls">
+                        <div class="slider-container">
+                            <div class="slider-btn minus" data-type="aim_assist" data-prop="strength">−</div>
+                            <div class="slider" data-type="aim_assist" data-prop="strength" data-min="0" data-max="100" data-step="5" data-format="percent">
+                                <div class="slider-fill"></div>
+                            </div>
+                            <div class="slider-btn plus" data-type="aim_assist" data-prop="strength">+</div>
+                            <div class="slider-value">50%</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Smoothing</div>
+                    <div class="controls">
+                        <div class="slider-container">
+                            <div class="slider-btn minus" data-type="aim_assist" data-prop="smoothing">−</div>
+                            <div class="slider" data-type="aim_assist" data-prop="smoothing" data-min="0" data-max="100" data-step="5" data-format="percent">
+                                <div class="slider-fill"></div>
+                            </div>
+                            <div class="slider-btn plus" data-type="aim_assist" data-prop="smoothing">+</div>
+                            <div class="slider-value">70%</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">FOV (degrees)</div>
+                    <div class="controls">
+                        <div class="slider-container">
+                            <div class="slider-btn minus" data-type="aim_assist" data-prop="fov">−</div>
+                            <div class="slider" data-type="aim_assist" data-prop="fov" data-min="5" data-max="45" data-step="1">
+                                <div class="slider-fill"></div>
+                            </div>
+                            <div class="slider-btn plus" data-type="aim_assist" data-prop="fov">+</div>
+                            <div class="slider-value">15°</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Deadzone (degrees)</div>
+                    <div class="controls">
+                        <div class="slider-container">
+                            <div class="slider-btn minus" data-type="aim_assist" data-prop="deadzone">−</div>
+                            <div class="slider" data-type="aim_assist" data-prop="deadzone" data-min="0" data-max="30" data-step="1" data-divisor="10">
+                                <div class="slider-fill"></div>
+                            </div>
+                            <div class="slider-btn plus" data-type="aim_assist" data-prop="deadzone">+</div>
+                            <div class="slider-value">0.5°</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="subsection">
+                <div class="subsection-title">Range & Targeting</div>
+                <div class="row sub-row">
+                    <div class="label sub">Max Distance (m)</div>
+                    <div class="controls">
+                        <div class="slider-container">
+                            <div class="slider-btn minus" data-type="aim_assist" data-prop="max_distance">−</div>
+                            <div class="slider" data-type="aim_assist" data-prop="max_distance" data-min="20" data-max="200" data-step="10">
+                                <div class="slider-fill"></div>
+                            </div>
+                            <div class="slider-btn plus" data-type="aim_assist" data-prop="max_distance">+</div>
+                            <div class="slider-value">100</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Target Priority</div>
+                    <div class="controls">
+                        <div class="shapes" data-type="aim_assist" data-prop="target_priority">
+                            <div class="shape" data-value="0" title="Closest to crosshair">⊕</div>
+                            <div class="shape" data-value="1" title="Closest by distance">↔</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="subsection">
+                <div class="subsection-title">Target Types</div>
+                <div class="row sub-row">
+                    <div class="label sub">Assist Bots</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="aim_assist" data-prop="assist_bots"></div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Assist Players</div>
+                    <div class="controls">
+                        <div class="toggle active" data-type="aim_assist" data-prop="assist_players"></div>
+                    </div>
+                </div>
+                <div class="row sub-row">
+                    <div class="label sub">Require Visible</div>
+                    <div class="controls">
+                        <div class="toggle" data-type="aim_assist" data-prop="require_visible"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="subsection">
+                <div class="subsection-title">Mouse Sensitivity</div>
+                <div class="row sub-row">
+                    <div class="label sub">Sensitivity</div>
+                    <div class="controls">
+                        <div class="slider-container">
+                            <div class="slider-btn minus" data-type="aim_assist" data-prop="sensitivity">−</div>
+                            <div class="slider" data-type="aim_assist" data-prop="sensitivity" data-min="1" data-max="30" data-step="1" data-divisor="10">
+                                <div class="slider-fill"></div>
+                            </div>
+                            <div class="slider-btn plus" data-type="aim_assist" data-prop="sensitivity">+</div>
+                            <div class="slider-value">1.0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="status">
+        <div class="status-dot"></div>
+        <span>Auto-save enabled</span>
+    </div>
+
+    <script>
+        const COLORS = [
+            [255, 64, 51],   // red
+            [255, 153, 0],   // orange
+            [255, 255, 51],  // yellow
+            [51, 255, 77],   // green
+            [0, 255, 255],   // cyan
+            [51, 102, 255],  // blue
+            [204, 51, 255],  // purple
+            [255, 26, 255],  // magenta
+            [255, 255, 255]  // white
+        ];
+
+        const SHAPES = [
+            { id: 'circle', icon: '●' },
+            { id: 'triangle', icon: '▲' },
+            { id: 'square', icon: '■' },
+            { id: 'diamond', icon: '◆' }
+        ];
+
+        const DEFAULT_CONFIG = {
+            bots: {
+                enabled: true,
+                color: [255, 64, 51],
+                shape: 'triangle',
+                size: 13,
+                snapline: true,
+                snapline_min: 30,
+                snapline_max: 300,
+                glow: true,
+                pulse: true,
+                label: true,
+                distance: true,
+                health_bar: true
+            },
+            players: {
+                enabled: true,
+                color: [255, 26, 255],
+                shape: 'circle',
+                size: 13,
+                opacity: 100,
+                reticle_opacity: 10,
+                reticle_hide: ['icon', 'snapline', 'name', 'distance', 'glow'],
+                reticle_box_x: 60,
+                reticle_box_y: 60,
+                reticle_unhide_delay: 5,
+                snapline: true,
+                snapline_min: 30,
+                snapline_max: 300,
+                glow: true,
+                name: true,
+                distance: true,
+                health_bar: true
+            },
+            loot: {
+                enabled: true,
+                color: [51, 255, 77],
+                shape: 'diamond',
+                size: 7,
+                glow: true,
+                label: true,
+                label_dist: 30,
+                clustering: true
+            },
+            containers: {
+                enabled: true,
+                color: [0, 255, 255],
+                shape: 'square',
+                size: 9,
+                glow: true,
+                label: true,
+                distance: true
+            },
+            indicators: {
+                elevation: true,
+                elevation_threshold: 2,
+                facing: true
+            },
+            effects: {
+                bloom: true,
+                reticle_fade: true,
+                reticle_radius: 80,
+                offscreen: true,
+                minimap: false
+            },
+            aim_assist: {
+                enabled: false,
+                preset: 'moderate',
+                strength: 50,        // 0-100 (displayed as %)
+                smoothing: 70,       // 0-100 (displayed as %)
+                fov: 15,             // degrees
+                deadzone: 5,         // tenths of degree (5 = 0.5°)
+                max_distance: 100,   // meters
+                target_priority: 0,  // 0=crosshair, 1=distance
+                assist_bots: true,
+                assist_players: true,
+                require_visible: false,
+                sensitivity: 10      // tenths (10 = 1.0)
+            }
+        };
+
+        // Aim assist presets (values match DEFAULT_CONFIG scale)
+        const AIM_ASSIST_PRESETS = {
+            mild: { strength: 25, smoothing: 85, fov: 8, deadzone: 10, max_distance: 80 },
+            moderate: { strength: 50, smoothing: 70, fov: 15, deadzone: 5, max_distance: 100 },
+            strong: { strength: 80, smoothing: 50, fov: 25, deadzone: 2, max_distance: 150 },
+            custom: null  // No preset values, user controls everything
+        };
+
+        // Deep merge function
+        function deepMerge(base, override) {
+            const result = {...base};
+            for (const key in override) {
+                if (typeof result[key] === 'object' && typeof override[key] === 'object' && !Array.isArray(override[key])) {
+                    result[key] = deepMerge(result[key], override[key]);
+                } else {
+                    result[key] = override[key];
+                }
+            }
+            return result;
+        }
+
+        let config = DEFAULT_CONFIG;
+
+        function save() {
+            fetch('/save_config', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(config)
+            }).catch(e => console.error('Save failed:', e));
+        }
+
+        function initUI() {
+            // Initialize color pickers
+            document.querySelectorAll('.colors').forEach(el => {
+                el.innerHTML = '';
+                const type = el.dataset.type;
+                if (!config[type] || !config[type].color) return;
+
+                COLORS.forEach(color => {
+                    const div = document.createElement('div');
+                    div.className = 'color';
+                    div.style.background = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+
+                    const current = config[type].color;
+                    if (Math.abs(current[0] - color[0]) < 5 &&
+                        Math.abs(current[1] - color[1]) < 5 &&
+                        Math.abs(current[2] - color[2]) < 5) {
+                        div.classList.add('active');
+                    }
+
+                    div.onclick = () => {
+                        el.querySelectorAll('.color').forEach(c => c.classList.remove('active'));
+                        div.classList.add('active');
+                        config[type].color = color;
+                        save();
+                    };
+
+                    el.appendChild(div);
+                });
+            });
+
+            // Initialize shape pickers
+            document.querySelectorAll('.shapes').forEach(el => {
+                el.innerHTML = '';
+                const type = el.dataset.type;
+                if (!config[type] || !config[type].shape) return;
+
+                SHAPES.forEach(shape => {
+                    const div = document.createElement('div');
+                    div.className = 'shape';
+                    div.textContent = shape.icon;
+
+                    if (config[type].shape === shape.id) {
+                        div.classList.add('active');
+                    }
+
+                    div.onclick = () => {
+                        el.querySelectorAll('.shape').forEach(s => s.classList.remove('active'));
+                        div.classList.add('active');
+                        config[type].shape = shape.id;
+                        save();
+                    };
+
+                    el.appendChild(div);
+                });
+            });
+
+            // Initialize toggles
+            document.querySelectorAll('.toggle').forEach(el => {
+                const type = el.dataset.type;
+                const prop = el.dataset.prop;
+                if (!config[type]) return;
+
+                if (config[type][prop]) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+
+                el.onclick = () => {
+                    config[type][prop] = !config[type][prop];
+                    el.classList.toggle('active');
+                    save();
+                };
+            });
+
+            // Initialize checkbox groups (multi-select)
+            document.querySelectorAll('.checkbox-group').forEach(group => {
+                const type = group.dataset.type;
+                const prop = group.dataset.prop;
+                if (!config[type]) return;
+
+                // Get current selected values from config (array)
+                const selectedValues = config[type][prop] || [];
+
+                // Update checkbox states from config
+                group.querySelectorAll('.checkbox-item').forEach(item => {
+                    const value = item.dataset.value;
+                    if (selectedValues.includes(value)) {
+                        item.classList.add('checked');
+                    } else {
+                        item.classList.remove('checked');
+                    }
+
+                    // Click handler
+                    item.onclick = () => {
+                        item.classList.toggle('checked');
+
+                        // Rebuild array from checked items
+                        const newValues = [];
+                        group.querySelectorAll('.checkbox-item.checked').forEach(checked => {
+                            newValues.push(checked.dataset.value);
+                        });
+                        config[type][prop] = newValues;
+                        save();
+                    };
+                });
+            });
+
+            // Initialize sliders with +/- buttons
+            document.querySelectorAll('.slider').forEach(el => {
+                const type = el.dataset.type;
+                const prop = el.dataset.prop;
+                const min = parseInt(el.dataset.min);
+                const max = parseInt(el.dataset.max);
+                const step = parseInt(el.dataset.step) || 1;
+                const divisor = parseInt(el.dataset.divisor) || 1;
+                const format = el.dataset.format || '';
+                const fill = el.querySelector('.slider-fill');
+                const container = el.closest('.slider-container');
+                const valueEl = container.querySelector('.slider-value');
+                const minusBtn = container.querySelector('.slider-btn.minus');
+                const plusBtn = container.querySelector('.slider-btn.plus');
+
+                if (!config[type]) return;
+
+                const updateSlider = (value, shouldSave = true) => {
+                    value = Math.max(min, Math.min(max, value));
+                    const percent = (value - min) / (max - min) * 100;
+                    fill.style.width = percent + '%';
+
+                    // Format display value
+                    const isPercentProp = (prop === 'opacity' || prop === 'reticle_opacity' || format === 'percent');
+                    const isDelayProp = (prop === 'reticle_unhide_delay');
+                    const isDegree = (prop === 'fov' || prop === 'deadzone');
+
+                    if (value === 0 && !isPercentProp && !isDelayProp && divisor === 1) {
+                        valueEl.textContent = 'off';
+                        valueEl.classList.add('zero');
+                    } else if (isPercentProp) {
+                        valueEl.textContent = value + '%';
+                        valueEl.classList.toggle('zero', value === 0);
+                    } else if (isDelayProp) {
+                        valueEl.textContent = (value / 10).toFixed(1) + 's';
+                        valueEl.classList.remove('zero');
+                    } else if (divisor > 1) {
+                        const displayVal = (value / divisor).toFixed(1);
+                        valueEl.textContent = isDegree ? displayVal + '°' : displayVal;
+                        valueEl.classList.remove('zero');
+                    } else if (isDegree) {
+                        valueEl.textContent = value + '°';
+                        valueEl.classList.remove('zero');
+                    } else {
+                        valueEl.textContent = value;
+                        valueEl.classList.remove('zero');
+                    }
+                    config[type][prop] = value;
+                    if (shouldSave) {
+                        // If aim_assist, mark preset as custom when user changes values
+                        if (type === 'aim_assist' && ['strength', 'smoothing', 'fov', 'deadzone', 'max_distance'].includes(prop)) {
+                            config.aim_assist.preset = 'custom';
+                            updatePresetSelector();
+                        }
+                        save();
+                    }
+                };
+
+                // Initial value (use nullish coalescing to handle 0 properly)
+                const initialVal = config[type][prop] !== undefined ? config[type][prop] : min;
+                updateSlider(initialVal, false);
+
+                // Slider click
+                el.onclick = (e) => {
+                    const rect = el.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const percent = x / rect.width;
+                    let value = Math.round(min + percent * (max - min));
+                    value = Math.round(value / step) * step;
+                    updateSlider(value);
+                };
+
+                // Minus button
+                minusBtn.onclick = () => {
+                    updateSlider(config[type][prop] - step);
+                };
+
+                // Plus button
+                plusBtn.onclick = () => {
+                    updateSlider(config[type][prop] + step);
+                };
+            });
+
+            // Initialize aim assist preset selector
+            function updatePresetSelector() {
+                const presetSelector = document.querySelector('.preset-selector[data-type="aim_assist"]');
+                if (!presetSelector) return;
+                presetSelector.querySelectorAll('.preset').forEach(p => {
+                    p.classList.toggle('active', p.dataset.preset === config.aim_assist.preset);
+                });
+            }
+
+            const presetSelector = document.querySelector('.preset-selector[data-type="aim_assist"]');
+            if (presetSelector && config.aim_assist) {
+                presetSelector.querySelectorAll('.preset').forEach(preset => {
+                    preset.classList.toggle('active', preset.dataset.preset === config.aim_assist.preset);
+                    preset.onclick = () => {
+                        const presetName = preset.dataset.preset;
+                        config.aim_assist.preset = presetName;
+                        presetSelector.querySelectorAll('.preset').forEach(p => p.classList.remove('active'));
+                        preset.classList.add('active');
+
+                        // Apply preset values if not custom
+                        if (presetName !== 'custom' && AIM_ASSIST_PRESETS[presetName]) {
+                            const presetValues = AIM_ASSIST_PRESETS[presetName];
+                            Object.assign(config.aim_assist, presetValues);
+                            // Reinit UI to update sliders
+                            initUI();
+                        }
+                        save();
+                    };
+                });
+            }
+
+            // Initialize target priority selector (shapes with data-value)
+            document.querySelectorAll('.shapes[data-prop="target_priority"]').forEach(group => {
+                const type = group.dataset.type;
+                if (!config[type]) return;
+
+                group.querySelectorAll('.shape').forEach(shape => {
+                    const value = parseInt(shape.dataset.value);
+                    shape.classList.toggle('active', config[type].target_priority === value);
+                    shape.onclick = () => {
+                        group.querySelectorAll('.shape').forEach(s => s.classList.remove('active'));
+                        shape.classList.add('active');
+                        config[type].target_priority = value;
+                        save();
+                    };
+                });
+            });
+
+            // Initialize custom color pickers
+            document.querySelectorAll('.custom-color-picker').forEach(picker => {
+                const type = picker.dataset.type;
+                if (!config[type] || !config[type].color) return;
+
+                const color = config[type].color;
+                const hexColor = `#${color[0].toString(16).padStart(2, '0')}${color[1].toString(16).padStart(2, '0')}${color[2].toString(16).padStart(2, '0')}`;
+                picker.value = hexColor;
+
+                picker.oninput = (e) => {
+                    const hex = e.target.value;
+                    const r = parseInt(hex.substr(1, 2), 16);
+                    const g = parseInt(hex.substr(3, 2), 16);
+                    const b = parseInt(hex.substr(5, 2), 16);
+                    config[type].color = [r, g, b];
+                    save();
+                    const colorsDiv = document.querySelector(`.colors[data-type="${type}"]`);
+                    colorsDiv.querySelectorAll('.color').forEach(c => c.classList.remove('active'));
+                };
+            });
+        }
+
+        // Load config from server, then init UI
+        fetch('/.esp_config.json').then(r => r.json()).then(data => {
+            config = deepMerge(DEFAULT_CONFIG, data);
+            console.log('Config loaded:', config);
+            initUI();
+        }).catch(() => {
+            console.log('Using default config');
+            config = DEFAULT_CONFIG;
+            initUI();
+        });
+    </script>
+</body>
+</html>
